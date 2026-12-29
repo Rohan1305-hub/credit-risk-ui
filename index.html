@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Credit Risk Scoring</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<canvas id="bg" aria-hidden="true"></canvas>
+<main>
+  <header>
+    <h1>Credit risk scoring</h1>
+    <p>Score an applicant and see where their default probability falls against the decision threshold.</p>
+  </header>
+
+  <section class="card api">
+    <label>API base URL
+      <input id="apiBase" type="url" value="https://credit-risk-scoring-api-8rn7.onrender.com">
+    </label>
+    <button type="button" id="healthBtn" class="ghost">Check /health</button>
+    <button type="button" id="docsBtn" class="ghost">Open /docs</button>
+    <p id="healthStatus" class="status" role="status">The free Render tier can take about 50s to wake up.</p>
+  </section>
+
+  <div class="grid">
+    <form id="scoreForm" class="card">
+      <h2>Applicant</h2>
+      <div class="presets">
+        <button type="button" id="lowBtn" class="ghost">Low Risk Sample</button>
+        <button type="button" id="highBtn" class="ghost">High Risk Sample</button>
+      </div>
+      <div class="fields">
+        <label class="wide">Applicant ID<input id="applicant_id" required maxlength="128"></label>
+        <label>Loan amount<input id="loan_amnt" type="number" min="500" max="100000" step="any"></label>
+        <label>Annual income<input id="annual_inc" type="number" min="0" max="10000000" step="any"></label>
+        <label>Debt-to-income (DTI)<input id="dti" type="number" min="0" max="150" step="any"></label>
+        <label>Interest rate (%)<input id="int_rate" type="number" min="0" max="60" step="any"></label>
+        <label>Grade
+          <select id="grade"><option value="">Not provided</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option></select>
+        </label>
+        <label>Sub-grade<select id="sub_grade" disabled><option value="">Choose a grade first</option></select></label>
+        <label>State<input id="addr_state" maxlength="2" pattern="[A-Z]{2}" placeholder="CA" title="Two letters"></label>
+        <label>Purpose<input id="purpose" list="purposes" minlength="2" maxlength="64" placeholder="credit_card"></label>
+        <datalist id="purposes"><option>debt_consolidation</option><option>credit_card</option><option>home_improvement</option><option>major_purchase</option><option>small_business</option><option>car</option><option>medical</option><option>other</option></datalist>
+      </div>
+      <button id="scoreBtn" class="primary">Score applicant</button>
+      <p id="formError" class="status bad" role="alert"></p>
+    </form>
+
+    <section class="card" id="resultCard" aria-live="polite">
+      <h2>Prediction result</h2>
+      <p id="emptyState" class="muted">Load a sample or enter details, then score the applicant.</p>
+      <div id="result" hidden>
+        <svg class="gauge" viewBox="0 0 220 125" role="img" aria-label="Calibrated probability of default">
+          <path class="track" d="M20 110A90 90 0 0 1 200 110"/>
+          <path id="gaugeArc" class="arc" pathLength="100" d="M20 110A90 90 0 0 1 200 110"/>
+          <text id="gaugeText" x="110" y="102" text-anchor="middle">0%</text>
+          <text class="caption" x="110" y="120" text-anchor="middle">Calibrated PD</text>
+        </svg>
+        <div id="badge" class="badge"></div>
+        <div class="meter"><i id="meterFill"></i><b id="meterMark" title="Decision threshold"></b></div>
+        <p class="muted small">The white line marks the threshold. Scores at or above it are declined.</p>
+        <dl class="stats">
+          <div><dt>Calibrated PD</dt><dd id="calPd"></dd></div>
+          <div><dt>Raw PD</dt><dd id="rawPd"></dd></div>
+          <div><dt>Threshold</dt><dd id="threshold"></dd></div>
+        </dl>
+        <dl id="meta" class="meta"></dl>
+        <details><summary>Raw JSON</summary><pre id="rawJson"></pre></details>
+      </div>
+    </section>
+  </div>
+
+  <section class="card db">
+    <div class="row">
+      <h2>Recent Scores (SQLite Logs)</h2>
+      <button type="button" id="refreshBtn" class="ghost">Refresh History</button>
+    </div>
+    <div class="dbbar"><span class="cyl" aria-hidden="true"><i></i><i></i><i></i></span> scoring_logs.db <span class="muted">/ table: scoring_logs</span></div>
+    <div class="scroll" tabindex="0">
+      <table>
+        <thead><tr><th scope="col">🔑 id</th><th scope="col">logged_at_IST</th><th scope="col">applicant_id</th><th scope="col">request_id</th><th scope="col">model_name</th><th scope="col">calibration_method</th><th scope="col">raw_pd</th><th scope="col">calibrated_pd</th><th scope="col">threshold</th><th scope="col">decision</th></tr></thead>
+        <tbody id="logRows"></tbody>
+      </table>
+    </div>
+    <p id="logStatus" class="status" role="status"></p>
+  </section>
+</main>
+<script src="./app.js"></script>
+</body>
+</html>
